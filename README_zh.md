@@ -2,7 +2,7 @@
 
 **针对祥硕 ASMedia ASM1351（USB-to-SATA 桥接主控）的 114 字节手术刀级 8051 固件修复补丁，以及完整的反汇编、确定性构建、51 项对抗反变砖审查与 Linux `SG_IO` 安全刷写工具链。**
 
-[English README](README.md) · [深入技术分析 (Technical Analysis)](docs/TECHNICAL_ANALYSIS.md) · [免责声明与救砖指南 (Disclaimer)](docs/DISCLAIMER.md) · [开源协议 (LICENSE)](LICENSE)
+[English README](README.md) · [Windows 使用与刷机说明](docs/WINDOWS.md) · [深入技术分析 (Technical Analysis)](docs/TECHNICAL_ANALYSIS.md) · [免责声明与救砖指南 (Disclaimer)](docs/DISCLAIMER.md) · [开源协议 (LICENSE)](LICENSE)
 
 ---
 
@@ -70,9 +70,10 @@
 │   └── tests/test_toolchain.py       # 离线单元测试（补丁往返、ROM 校验、反汇编测试）
 ├── docs/
 │   ├── TECHNICAL_ANALYSIS.md         # 完整逆向分析、8051 汇编对照、ROM 结构与 SG_IO 协议文档
+│   ├── WINDOWS.md                    # Windows 10/11（x64/ARM64）UASP 验证、调优与刷机说明
 │   └── DISCLAIMER.md                 # 安全须知、免责声明与软/硬件救砖指南
 ├── examples/
-│   └── 99-asm1351-uasp.rules         # 可选 Linux udev 规则（关闭 USB 自动休眠、放宽 SCSI 超时）
+│   └── 99-asm1351-uasp.rules         # 可选 Linux udev 规则（关闭 USB 自动休眠、120s 超时、512 KiB max_sectors_kb）
 ├── LICENSE                           # MIT 开源协议 + 固件二进制第三方版权声明
 ├── README.md                         # 英文文档
 └── README_zh.md                      # 本文档
@@ -186,6 +187,15 @@ sudo python3 tools/asm1351_tool.py stress --dev /dev/sgX --seconds 15 --qd 24 --
 - `lsusb -t` 显示 `Driver=uas, 5000M`（或 Gen2 口 `10000M`）
 - `info` 显示 `FW Version : 170726_B1_2B_81` 且 `Mode (9000) : ... (UASP=ACTIVE)`
 - `stress` 无损只读压测 `io_err=0`、`e4_err=0`、`9280.7_hits=0`
+
+---
+
+## Windows（x64 / ARM64）使用与刷机说明
+
+- **无需任何第三方驱动**：刷入 `170726_B1_2B_81` 后，Windows 10/11（含 Windows To Go / 移动固态系统）直接稳定使用系统自带 **`uaspstor.sys`**，消除资源管理器卡死、事件查看器 Event `129`/`153` 重置与随机掉回 USB 2.0 问题。
+- **最安全的刷机方式**：建议使用 **Linux Live USB** 引导后执行 `tools/asm1351_tool.py flash-bin`，可自动备份原机 64 KiB ROM、完整保留你的 128 字节配置区并在复位前全片校验。**不要**通过 WSL2 `usbipd-win` 刷写，也**切勿**在从该 ASM1351 盘启动 Windows 的状态下直接刷写本盘。
+- **离线工具支持原生 Windows PowerShell**：`tools/asm1351_patch.py`、`tools/asm1351_audit.py`、`tools/dis8051.py` 及单元测试均可在 Windows 原生 Python 3 下直接运行。
+- 详细步骤（PowerShell 检查 UASP 与事件日志命令、关闭 USB 选择性暂停、从 `usbstor.sys` 切回 UASP、MPTool 注意事项）请见 **[docs/WINDOWS.md](docs/WINDOWS.md)**。
 
 ---
 

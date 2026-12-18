@@ -1,8 +1,12 @@
 # Optional udev tuning for ASMedia ASM1351 (174c:55aa) running patched UASP firmware:
 # 1. Disable USB autosuspend to prevent spurious link drops during idle.
-# 2. Keep a generous SCSI command timeout for SSD internal GC/flush bursts.
-# Copy to /etc/udev/rules.d/99-asm1351-uasp.rules and run:
+# 2. Keep a generous SCSI command timeout (120s) for SSD internal GC/flush bursts.
+# 3. Allow full 512 KiB max_sectors_kb (verified stable under 170726_B1_2B_81 UASP).
+#
+# Install on Debian/Ubuntu:
+#   sudo cp examples/99-asm1351-uasp.rules /etc/udev/rules.d/
 #   sudo udevadm control --reload-rules && sudo udevadm trigger
+#   sudo update-initramfs -u -k all   # if udev rules are copied into initramfs
 
 ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="174c", ATTR{idProduct}=="55aa", ATTR{power/control}="on"
-ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="sd[a-z]", ATTRS{idVendor}=="174c", ATTRS{idProduct}=="55aa", ATTR{device/timeout}="120"
+ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="sd[a-z]", ATTRS{idVendor}=="174c", ATTRS{idProduct}=="55aa", ATTR{device/timeout}="120", ATTR{queue/max_sectors_kb}="512"

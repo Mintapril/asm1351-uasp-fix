@@ -2,7 +2,7 @@
 
 **Surgical 114-byte 8051 firmware fix + complete open-source reverse-engineering, adversarial anti-brick auditing, and Linux `SG_IO` flashing toolchain for the ASMedia ASM1351 USB-to-SATA bridge.**
 
-[中文完整文档 (README_zh.md)](README_zh.md) · [Technical Analysis](docs/TECHNICAL_ANALYSIS.md) · [Disclaimer & Unbrick Guide](docs/DISCLAIMER.md) · [License](LICENSE)
+[中文完整文档 (README_zh.md)](README_zh.md) · [Windows Guide](docs/WINDOWS.md) · [Technical Analysis](docs/TECHNICAL_ANALYSIS.md) · [Disclaimer & Unbrick Guide](docs/DISCLAIMER.md) · [License](LICENSE)
 
 ---
 
@@ -62,9 +62,10 @@ Tested on live ASM1351 hardware (`170726_B1_2B_81`, Linux `uas` driver, SuperSpe
 │   └── tests/test_toolchain.py       # Offline unit test suite (roundtrip, checksum, disassembler)
 ├── docs/
 │   ├── TECHNICAL_ANALYSIS.md         # Deep-dive 8051 disassembly, ROM format, SG_IO protocol & audit report
+│   ├── WINDOWS.md                    # Windows 10/11 (x64 & ARM64) UASP verification, tuning & flashing guide
 │   └── DISCLAIMER.md                 # Safety checklist, liability disclaimer & hardware/software unbrick guide
 ├── examples/
-│   └── 99-asm1351-uasp.rules         # Optional Linux udev rule (disable USB autosuspend, 120s SCSI timeout)
+│   └── 99-asm1351-uasp.rules         # Optional Linux udev rule (no autosuspend, 120s timeout, 512 KiB max_sectors_kb)
 ├── LICENSE                           # MIT License + Third-Party Firmware Binary Notice
 ├── README.md                         # English documentation
 └── README_zh.md                      # Chinese documentation
@@ -177,6 +178,15 @@ Expected live output:
 - `FW Version`: `170726_B1_2B_81`
 - `Mode (9000)`: `UASP=ACTIVE`
 - `stress`: `io_err=0`, `e4_err=0`, `9280.7_hits=0`
+
+---
+
+## Windows (x64 & ARM64) Notes
+
+- **No custom driver needed**: Once flashed to `170726_B1_2B_81`, Windows 10/11 automatically uses the inbox Microsoft **`uaspstor.sys`** driver at full USB 3.x SuperSpeed without Explorer freezes, Event ID `129`/`153` resets, or USB 2.0 fallbacks.
+- **Recommended flashing path**: Boot a **Linux Live USB** and run `tools/asm1351_tool.py flash-bin` so your original 64 KiB ROM is backed up and your 128-byte config header is preserved automatically. Do **not** flash via WSL2 `usbipd-win` and never flash a Windows To Go disk while booted from it.
+- **Offline tools run natively on Windows**: `tools/asm1351_patch.py`, `tools/asm1351_audit.py`, `tools/dis8051.py`, and unit tests work directly in Windows PowerShell with standard Python 3.
+- See **[docs/WINDOWS.md](docs/WINDOWS.md)** for PowerShell UASP/Event-Viewer verification commands, USB selective suspend tuning, and recovery steps if you previously forced `usbstor.sys`.
 
 ---
 
