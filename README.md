@@ -58,6 +58,7 @@ Tested on live ASM1351 hardware (`170726_B1_2B_81`, Linux `uas` driver, SuperSpe
 │   ├── asm1351_patch.py              # Deterministic local patcher & 64 KiB ROM builder/inspector
 │   ├── asm1351_audit.py              # Independent 51-check adversarial anti-brick auditor & 8051 micro-emulator
 │   ├── dis8051.py                    # Full Intel 8051 disassembler library & CLI
+│   ├── verify_all.sh                 # One-command offline verification (SHA256 + unit tests + 42-check audit)
 │   └── tests/test_toolchain.py       # Offline unit test suite (roundtrip, checksum, disassembler)
 ├── docs/
 │   ├── TECHNICAL_ANALYSIS.md         # Deep-dive 8051 disassembly, ROM format, SG_IO protocol & audit report
@@ -191,7 +192,7 @@ Expected live output:
 ## Offline Self-Test
 
 ```bash
-python3 -m unittest discover -s tools/tests -v
+bash tools/verify_all.sh
 ```
 
 ---

@@ -66,6 +66,7 @@
 │   ├── asm1351_patch.py              # 确定性本地打补丁、合成 64 KiB ROM、解包与镜像检查工具
 │   ├── asm1351_audit.py              # 独立 51 项对抗反变砖审查器 + 8051 指令微仿真器
 │   ├── dis8051.py                    # 完整 Intel 8051 反汇编库与命令行工具
+│   ├── verify_all.sh                 # 一键离线全量校验（SHA-256 + 单元测试 + 42 项对抗审查）
 │   └── tests/test_toolchain.py       # 离线单元测试（补丁往返、ROM 校验、反汇编测试）
 ├── docs/
 │   ├── TECHNICAL_ANALYSIS.md         # 完整逆向分析、8051 汇编对照、ROM 结构与 SG_IO 协议文档
@@ -200,7 +201,7 @@ sudo python3 tools/asm1351_tool.py stress --dev /dev/sgX --seconds 15 --qd 24 --
 ## 离线单元测试
 
 ```bash
-python3 -m unittest discover -s tools/tests -v
+bash tools/verify_all.sh
 ```
 
 ---
