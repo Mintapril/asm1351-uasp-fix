@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "name": "asm1351-uasp-fix",
+  "target_chip": "ASMedia ASM1351",
+  "chip_signature_hex": "2D",
+  "base_firmware": {
+    "version": "170726_B1_2B_80",
+    "size_bytes": 60902,
+    "sum8_hex": "4C",
+    "sha256": "c57657f7c5cfbaf24499cbec3989180f7711999de60ada4904d5bb19673a8aa2"
+  },
+  "patched_firmware": {
+    "version": "170726_B1_2B_81",
+    "filename": "170726_B1_2B_81_uaspfix.bin",
+    "size_bytes": 60902,
+    "sum8_hex": "AD",
+    "sha256": "eb1a60b96568a23b677b1ac8965acd9d72262d71a8855f5ab7ea76ef9ea09280",
+    "modified_bytes": 114
+  },
+  "rom_layout": {
+    "rom_size_bytes": 65536,
+    "config_offset": "0x0000",
+    "config_size_bytes": 128,
+    "config_sig_offset": "0x007E",
+    "config_sig_hex": "5A",
+    "config_sum8_offset": "0x007F",
+    "fw_len_le16_offset": "0x0080",
+    "fw_body_offset": "0x0082",
+    "fw_sig_offset": "0xEE68",
+    "fw_sum8_offset": "0xEE69",
+    "fw_crc32_offset": "0xEE6A",
+    "code_cave_zero_range": ["0xB65C", "0xEDE5"],
+    "code_cave_used_range": ["0xB660", "0xB675"]
+  },
+  "patches": [
+    {
+      "id": "P1a_SET_INTERFACE_drop_9280_bit7_set",
+      "group": "P1",
+      "offset": "0x5EB0",
+      "expected_hex": "E0 54 7F 44 80 F0",
+      "replacement_hex": "00 00 00 00 00 00",
+      "summary": "Remove unconditional 0x9280.7 assert in SET_INTERFACE while preserving 0x9280.0 pulse timing."
+    },
+    {
+      "id": "P1b_SET_INTERFACE_drop_9280_bit7_clr",
+      "group": "P1",
+      "offset": "0x5EBA",
+      "expected_hex": "E0 54 7F F0",
+      "replacement_hex": "00 00 00 00",
+      "summary": "Remove corresponding 0x9280.7 deassert in SET_INTERFACE."
+    },
+    {
+      "id": "P2a_cave_uasp_abort_r7_0",
+      "group": "P2",
+      "offset": "0xB660",
+      "expected_hex": "00 00 00 00 00",
+      "replacement_hex": "7F 00 02 9B 2D",
+      "summary": "Code-cave tail stub: MOV R7,#0x00; LJMP 0x9B2D (zero extra stack frame)."
+    },
+    {
+      "id": "P2b_cave_uasp_abort_r7_1",
+      "group": "P2",
+      "offset": "0xB665",
+      "expected_hex": "00 00 00 00 00",
+      "replacement_hex": "7F 01 02 9B 2D",
+      "summary": "Code-cave tail stub: MOV R7,#0x01; LJMP 0x9B2D (zero extra stack frame)."
+    },
+    {
+      "id": "P2c_cave_gate_9280_bit7",
+      "group": "P2",
+      "offset": "0xB66A",
+      "expected_hex": "00 00 00 00 00 00 00 00 00 00 00 00",
+      "replacement_hex": "EF 60 06 E0 54 7F 44 80 F0 02 9B 5A",
+      "summary": "Code-cave gate: assert 0x9280.7 only when R7 != 0, then LJMP 0x9B5A."
+    },
+    {
+      "id": "P2d_UASP_ABORT_hook_9280_bit7",
+      "group": "P2",
+      "offset": "0x9B54",
+      "expected_hex": "E0 54 7F 44 80 F0",
+      "replacement_hex": "02 B6 6A 00 00 00",
+      "summary": "Redirect UASP_ABORT 0x9280.7 assert to R7-gated code cave 0xB66A."
+    },
+    {
+      "id": "P2e_caller_1679_overlap_tag_r7_1",
+      "group": "P2",
+      "offset": "0x1679",
+      "expected_hex": "12 9B 2D",
+      "replacement_hex": "12 B6 65",
+      "summary": "Retarget overlapped-tag UASP_ABORT caller to R7=1 stub."
+    },
+    {
+      "id": "P2f_caller_1928_err86_bit5_r7_1",
+      "group": "P2",
+      "offset": "0x1928",
+      "expected_hex": "12 9B 2D",
+      "replacement_hex": "12 B6 65",
+      "summary": "Retarget fatal-error (0x0686.5) UASP_ABORT caller to R7=1 stub."
+    },
+    {
+      "id": "P2g_caller_4109_CLEAR_FEATURE_HALT_r7_0",
+      "group": "P2",
+      "offset": "0x4109",
+      "expected_hex": "12 9B 2D",
+      "replacement_hex": "12 B6 60",
+      "summary": "Retarget CLEAR_FEATURE(ENDPOINT_HALT) UASP_ABORT caller to R7=0 stub."
+    },
+    {
+      "id": "P2h_caller_5D4F_SET_INTERFACE_alt1_r7_0",
+      "group": "P2",
+      "offset": "0x5D4F",
+      "expected_hex": "12 9B 2D",
+      "replacement_hex": "12 B6 60",
+      "summary": "Retarget SET_INTERFACE(Alt1) UASP_ABORT caller to R7=0 stub."
+    },
+    {
+      "id": "P3a_SDB_ERR_drop_9280_bit7_set",
+      "group": "P3",
+      "offset": "0x6079",
+      "expected_hex": "E0 54 7F 44 80 F0",
+      "replacement_hex": "00 00 00 00 00 00",
+      "summary": "Remove 0x9280.7 assert in SATA NCQ SDB error handler."
+    },
+    {
+      "id": "P3b_SDB_ERR_drop_9280_bit7_clr",
+      "group": "P3",
+      "offset": "0x6091",
+      "expected_hex": "E0 54 7F F0",
+      "replacement_hex": "00 00 00 00",
+      "summary": "Remove 0x9280.7 deassert in SATA NCQ SDB error handler."
+    },
+    {
+      "id": "P4a_D2H_ERR_drop_9280_bit7_set",
+      "group": "P4",
+      "offset": "0x7CFF",
+      "expected_hex": "E0 54 7F 44 80 F0",
+      "replacement_hex": "00 00 00 00 00 00",
+      "summary": "Remove 0x9280.7 assert in SATA D2H error handler."
+    },
+    {
+      "id": "P4b_D2H_ERR_drop_9280_bit7_clr",
+      "group": "P4",
+      "offset": "0x7D17",
+      "expected_hex": "E0 54 7F F0",
+      "replacement_hex": "00 00 00 00",
+      "summary": "Remove 0x9280.7 deassert in SATA D2H error handler."
+    },
+    {
+      "id": "P5a_USB_RST_HLP_drop_9280_bit7_set",
+      "group": "P5",
+      "offset": "0xA1AD",
+      "expected_hex": "90 90 00 E0 30 E7 09 90 92 80 E0 54 7F 44 80 F0",
+      "replacement_hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "summary": "Remove conditional 0x9280.7 assert in USB Reset helper."
+    },
+    {
+      "id": "P5b_USB_RST_HLP_drop_9280_bit7_clr",
+      "group": "P5",
+      "offset": "0xA1CF",
+      "expected_hex": "90 90 00 E0 30 E7 07 90 92 80 E0 54 7F F0",
+      "replacement_hex": "00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "summary": "Remove conditional 0x9280.7 deassert in USB Reset helper."
+    },
+    {
+      "id": "P6_MAIN_USB3_PHY_C257_C258_C259_order",
+      "group": "P6",
+      "offset": "0x3CCD",
+      "expected_hex": "90 C2 59 E0 54 DF 44 20 F0 90 C2 57 74 3F F0",
+      "replacement_hex": "90 C2 57 74 3F F0 A3 E4 F0 A3 E0 44 20 F0 00",
+      "summary": "Fix main() USB3 PHY register order: write C257=0x3F and C258=0x00 before setting C259.5."
+    },
+    {
+      "id": "P7_USB_RST_PHY_C257_C258_C259_order",
+      "group": "P7",
+      "offset": "0x9EEF",
+      "expected_hex": "90 C2 59 E0 54 DF F0 90 C2 57 E4 F0",
+      "replacement_hex": "90 C2 57 E4 F0 A3 F0 A3 E0 54 DF F0",
+      "summary": "Fix USB Reset PHY clear order: clear C257=0x00 and C258=0x00 before clearing C259.5."
+    },
+    {
+      "id": "P8_version_tag_80_to_81",
+      "group": "P8",
+      "offset": "0x506B",
+      "expected_hex": "74 80",
+      "replacement_hex": "74 81",
+      "summary": "Increment write-only XDATA version marker (0x07F5) from 0x80 to 0x81."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.rom
+*.bak
+backups/
+readback/
+tmp/
+.venv/
+.DS_Store
